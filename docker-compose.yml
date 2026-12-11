@@ -1,0 +1,24 @@
+services:
+  postgres:
+    image: postgres:17
+    container_name: stockreserve-postgres
+
+    environment:
+      POSTGRES_DB: stockreserve
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: ${DB_PASSWORD:-beka}
+
+    ports:
+      - "54332:5432"
+
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres -d stockreserve"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+volumes:
+  postgres_data:

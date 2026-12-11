@@ -1,0 +1,41 @@
+@base = http://localhost:8081
+@reservationId = 1
+
+### Baseline (expected UP when database is available)
+GET {{base}}/actuator/health
+
+### Legacy products (target 200 + deprecation headers)
+GET {{base}}/api/v1/products
+
+### Current products (target 200, no deprecation headers)
+GET {{base}}/api/v2/products
+
+### Unsupported version (target 400 after native versioning)
+GET {{base}}/api/v3/products
+
+### Create reservation (target 201, record Location and actual id)
+POST {{base}}/api/v2/reservations
+Content-Type: application/json
+
+{"sku":"SKU-001","customerId":101,"quantity":30}
+
+### Invalid quantity (target 400)
+POST {{base}}/api/v2/reservations
+Content-Type: application/json
+
+{"sku":"SKU-001","customerId":102,"quantity":-1}
+
+### Insufficient stock (target 409)
+POST {{base}}/api/v2/reservations
+Content-Type: application/json
+
+{"sku":"SKU-001","customerId":103,"quantity":1000}
+
+### Lookup (set reservationId above)
+GET {{base}}/api/v2/reservations/{{reservationId}}
+
+### Cancel (target 200 and stock restored; use RESERVED id)
+POST {{base}}/api/v2/reservations/{{reservationId}}/cancel
+
+### Confirm (target 200 if RESERVED; 409 if previously cancelled)
+POST {{base}}/api/v2/reservations/{{reservationId}}/confirm

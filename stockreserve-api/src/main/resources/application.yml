@@ -1,0 +1,23 @@
+spring:
+  application:
+    name: stockreserve-api
+  datasource:
+    url: ${DB_URL:jdbc:postgresql://localhost:54332/stockreserve}
+    username: ${TMS_DB_USERNAME:postgres}
+    password: ${TMS_DB_PASSWORD:beka}
+  jpa:
+    open-in-view: false
+    hibernate:
+      ddl-auto: validate
+  flyway:
+    enabled: true
+server:
+  port: ${SERVER_PORT:8081}
+  error:
+    include-message: never
+    include-stacktrace: never
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info
