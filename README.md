@@ -286,6 +286,8 @@ Subsequent milestones expand business coverage, recovery, security, observabilit
 
 ## Documentation
 
+The [catalog domain guide](docs/catalog-domain.md) walks through registering a product, changing its price, and reading the resulting events.
+
 [**Docs.md — System design and engineering documentation**](Docs.md) is the detailed design reference for:
 
 - Complete database ERD and Flyway migration order
