@@ -1,0 +1,12 @@
+package et.stockreserve.domain.shared.event;
+
+import java.time.Instant;
+import java.util.UUID;
+
+public interface DomainEvent {
+
+  UUID eventId();
+
+  Instant occurredAt();
+
+}
