@@ -12,11 +12,11 @@ public class Category {
 
   public Category(UUID id, String name) {
     this.id = Objects.requireNonNull(id);
-    this.name = NameValidator.validate(name, "Category");
+    this.name = NameValidator.validate(name, "Brand", 2, 100);
   }
 
   public void rename(String name) {
-    this.name = NameValidator.validate(name, "Category");
+    this.name = NameValidator.validate(name, "Brand", 2, 100);
   }
 
   public UUID getId() {

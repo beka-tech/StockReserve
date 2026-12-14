@@ -4,6 +4,7 @@ import et.stockreserve.domain.catalog.valueobject.Sku;
 import et.stockreserve.domain.catalog.valueobject.ProductName;
 
 import et.stockreserve.domain.catalog.event.ProductRegistered;
+import et.stockreserve.domain.catalog.exception.InvalidProductException;
 import et.stockreserve.domain.catalog.event.ProductPriceChanged;
 import et.stockreserve.domain.catalog.event.ProductActivated;
 import et.stockreserve.domain.catalog.event.ProductDeactivated;
@@ -16,6 +17,8 @@ import java.util.Objects;
 import java.util.UUID;
 
 public class Product extends AggregateRoot {
+
+  private static final int MAX_DESCRIPTION_LENGTH = 2000;
 
   private final UUID id;
   private final Sku sku;
@@ -45,7 +48,9 @@ public class Product extends AggregateRoot {
     this.price = validatePrice(price);
     this.categoryId = Objects.requireNonNull(categoryId);
     this.brandId = Objects.requireNonNull(brandId);
-    this.description = description;
+    // Validating only the constructor is insufficient because the description can
+    // change later.
+    this.description = validateDescription(description);
     this.status = ProductStatus.DRAFT;
   }
 
@@ -87,6 +92,8 @@ public class Product extends AggregateRoot {
 
     newPrice = validatePrice(newPrice);
 
+    ensureSameCurrency(newPrice);
+
     if (this.price.equals(newPrice)) {
       return;
     }
@@ -112,7 +119,7 @@ public class Product extends AggregateRoot {
   }
 
   public void changeDescription(String description) {
-    this.description = description;
+    this.description = validateDescription(description);
   }
 
   public void activate() {
@@ -195,4 +202,33 @@ public class Product extends AggregateRoot {
   public ProductStatus getStatus() {
     return status;
   }
+
+  // Business-rule
+
+  private void ensureSameCurrency(Money newPrice) {
+    if (!this.price.currency().equals(newPrice.currency())) {
+      throw new IllegalArgumentException("Product Price Currency cannot be changed ");
+    }
+  }
+
+  private static String validateDescription(String description) {
+
+    if (description == null) {
+      return null;
+    }
+
+    String normalized = description.strip();
+
+    if (normalized.isBlank()) {
+      return null;
+    }
+
+    int length = normalized.codePointCount(0, normalized.length());
+
+    if (length > MAX_DESCRIPTION_LENGTH) {
+      throw new InvalidProductException("Description Cannot exceed " + MAX_DESCRIPTION_LENGTH + "Characters");
+    }
+    return normalized;
+  }
+
 }
